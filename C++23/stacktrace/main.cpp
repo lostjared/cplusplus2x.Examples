@@ -7,7 +7,7 @@
 void test2() { throw std::runtime_error("Test 2"); }
 
 void test1() {
-    std::cout << "function test1\n";
+    std::println("function test1");
     test2();
 }
 
