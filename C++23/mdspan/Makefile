@@ -1,5 +1,5 @@
-CXXFLAGS = -std=c++23 -pthread `pkg-config opencv4  --cflags`
-LDFLAGS = -pthread `pkg-config opencv4 --libs`
+CXXFLAGS = -std=c++23 -pthread `pkg-config opencv5  --cflags`
+LDFLAGS = -pthread `pkg-config opencv5 --libs`
 CPP_FILES := $(wildcard *.cpp)
 OBJ_FILES := $(CPP_FILES:.cpp=.o)
 OUTPUT_NAME =  mdspan-test

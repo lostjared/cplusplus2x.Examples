@@ -34,9 +34,7 @@ int main(void) {
     std::random_device rd;
     std::mt19937 rng(rd());
     std::ranges::shuffle(words, rng);
-    for (const auto &i : words) {
-        std::cout << i << " ";
-    }
-    std::cout << std::endl;
+    std::ranges::copy(words | std::views::join_with(' '), std::ostreambuf_iterator<char>(std::cout));
+    std::cout.put('\n');
     return EXIT_SUCCESS;
 }
