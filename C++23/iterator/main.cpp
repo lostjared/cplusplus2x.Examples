@@ -1,6 +1,7 @@
 #include<iostream>
 #include<cstdlib>
 #include<ranges>
+#include<vector>
 
 class X : public std::ranges::view_interface<X> {
 public:
@@ -29,8 +30,12 @@ int main(void) {
 		i = i*i;
 		std::cout << i << '\n';
 	}
-	for(auto &i : x) {
-		std::cout << i << '\n';
+
+	auto values = std::ranges::ref_view(x) | std::views::filter([](const auto &s) { return s % 2 == 0; })
+		| std::ranges::to<std::vector>();
+
+	for(auto &i : values) {
+		std::cout << "v: " << i << '\n';
 	}
 	return EXIT_SUCCESS;
 }
