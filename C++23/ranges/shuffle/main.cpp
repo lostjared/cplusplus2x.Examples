@@ -8,9 +8,8 @@
 #include<random>
 
 template<typename S, typename T>
-concept can_stream = requires(S &s, T t) {
-	t.clear();
-	s >> t;
+concept can_stream = requires(S &s, T &t) {
+	static_cast<bool>(s >> t);
 };	
 
 template<typename S, typename T>
@@ -18,7 +17,6 @@ std::generator<T> tokenize(S &in) requires can_stream<S, T> {
 	T token;
 	while(in >> token) {
 		co_yield token;
-		token.clear();
 	}
 }
 
