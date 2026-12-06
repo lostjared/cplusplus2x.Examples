@@ -2,6 +2,8 @@
 #include <iostream>
 #include <ranges>
 #include <vector>
+#include <algorithm>
+#include <random>
 
 class X : public std::ranges::view_interface<X> {
   public:
@@ -22,11 +24,13 @@ int main(void) {
         std::cout << i << '\n';
     }
     static_assert(std::ranges::view<X>);
+    std::mt19937 rng(std::random_device{}());
+    std::ranges::shuffle(x, rng);
     for (auto &i : std::ranges::ref_view(x) | std::views::reverse) {
         i = i * i;
         std::cout << i << '\n';
     }
-
+    std::ranges::sort(x);
     auto values = std::ranges::ref_view(x) | std::views::filter([](const auto &s) { return s % 2 == 0; }) | std::ranges::to<std::vector>();
 
     for (auto &i : values) {
