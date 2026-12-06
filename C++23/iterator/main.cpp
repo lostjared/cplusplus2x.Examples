@@ -1,7 +1,8 @@
 #include<iostream>
 #include<cstdlib>
+#include<ranges>
 
-class X {
+class X : public std::ranges::view_interface<X> {
 public:
 	X(){
 		value_x[0] = 1;
@@ -21,6 +22,14 @@ public:
 int main(void) {
 	X x;
 	for(const auto &i: x) {
+		std::cout << i << '\n';
+	}
+	static_assert(std::ranges::view<X>);
+	for(auto &i : std::ranges::ref_view(x) | std::views::reverse) {
+		i = i*i;
+		std::cout << i << '\n';
+	}
+	for(auto &i : x) {
 		std::cout << i << '\n';
 	}
 	return EXIT_SUCCESS;
