@@ -10,8 +10,9 @@
  * Typical usage:
  * @code
  * Argz<std::string> parser(argc, argv);
- * parser.addOptionSingle('h', "Show help")
- *       .addOptionSingleValue('o', "Output file");
+ * constexpr int input = 'i';
+ * parser.addFlagValue(input, "Input file")
+ *       .addFlagValue(input, "input", "Input file");
  * Argument<std::string> arg;
  * int code;
  * while ((code = parser.proc(arg)) != -1) { ... }
@@ -79,7 +80,7 @@ namespace arg {
      * matched option code (or zero for positional arguments) and @c arg_value holds
      * any associated value string.
      */
-    template <StringType String> struct Argument {
+    template <StringType String = std::string> struct Argument {
         String arg_name;  ///< Long option name (e.g. @c "output").
         int arg_letter;   ///< Short option code (e.g. @c 'o') or unique integer for long-only options.
         String arg_value; ///< Value string supplied after the option, if any.
@@ -105,7 +106,7 @@ namespace arg {
      * @brief Holds the raw @c argv strings converted to the target @c String type.
      * @tparam String String type satisfying StringType.
      */
-    template <StringType String> struct ArgumentData {
+    template <StringType String = std::string> struct ArgumentData {
         std::vector<String> args; ///< Converted argv entries (argv[1] … argv[argc-1]).
         int argc = 0;             ///< Original argc value.
         ~ArgumentData() = default;
@@ -135,7 +136,7 @@ namespace arg {
      * @brief Exception thrown by Argz::proc() on unrecognised or malformed options.
      * @tparam String String type satisfying StringType.
      */
-    template <StringType String> class ArgException {
+    template <StringType String = std::string> class ArgException {
       public:
         ArgException() = default;
         ArgException(const String &s) : value{s} {}
@@ -153,7 +154,7 @@ namespace arg {
      * Options are registered with addOption*() before parsing.
      * Extract arguments with operator>>() or call proc() directly.
      */
-    template <StringType String> class Argz {
+    template <StringType String = std::string> class Argz {
       public:
         int flag = 0; ///< Result of the most recent extraction with operator>>.
 
@@ -166,7 +167,7 @@ namespace arg {
          * @param argv Argument vector from main().
          */
         Argz(int argc, char **argv) { initArgs(argc, argv); }
-        Argz(const Argz<String> &a) : flag{a.flag}, arg_data{a.arg_data}, arg_info{a.arg_info}, index{a.index}, cindex{a.cindex}, end_of_options{a.end_of_options} {}
+        Argz(const Argz<String> &a) : flag{a.flag}, arg_data{a.arg_data}, arg_info{a.arg_info}, long_arg_info{a.long_arg_info}, index{a.index}, cindex{a.cindex}, end_of_options{a.end_of_options} {}
 
         Argz<String> &operator=(const Argz<String> &a) {
             if (this == &a) {
@@ -174,6 +175,7 @@ namespace arg {
             }
             arg_data = a.arg_data;
             arg_info = a.arg_info;
+            long_arg_info = a.long_arg_info;
             flag = a.flag;
             index = a.index;
             cindex = a.cindex;
@@ -181,7 +183,7 @@ namespace arg {
             return *this;
         }
 
-        Argz(Argz<String> &&a) : flag{a.flag}, arg_data{std::move(a.arg_data)}, arg_info{std::move(a.arg_info)}, index{a.index}, cindex{a.cindex}, end_of_options{a.end_of_options} {}
+        Argz(Argz<String> &&a) : flag{a.flag}, arg_data{std::move(a.arg_data)}, arg_info{std::move(a.arg_info)}, long_arg_info{std::move(a.long_arg_info)}, index{a.index}, cindex{a.cindex}, end_of_options{a.end_of_options} {}
 
         Argz<String> &operator=(Argz<String> &&a) {
             if (this == &a) {
@@ -189,6 +191,7 @@ namespace arg {
             }
             arg_data = std::move(a.arg_data);
             arg_info = std::move(a.arg_info);
+            long_arg_info = std::move(a.long_arg_info);
             flag = a.flag;
             index = a.index;
             cindex = a.cindex;
@@ -271,7 +274,7 @@ namespace arg {
 
         /**
          * @brief Register a flag-only long option (e.g. @c --verbose).
-         * @param code        Unique integer code associated with this option.
+         * @param code        Integer code unique among long options. May match a short option code.
          * @param value       Long option name string (without @c --).
          * @param description Help text.
          * @return Reference to @c *this for chaining.
@@ -282,13 +285,13 @@ namespace arg {
             a.arg_type = ArgType::ARG_DOUBLE;
             a.desc = description;
             a.arg_name = value;
-            arg_info[code] = a;
+            long_arg_info[code] = a;
             return *this;
         }
 
         /**
          * @brief Register a long option that requires a value argument (e.g. @c --output file).
-         * @param code        Unique integer code.
+         * @param code        Integer code unique among long options. May match a short option code.
          * @param value       Long option name string.
          * @param description Help text.
          * @return Reference to @c *this for chaining.
@@ -299,7 +302,7 @@ namespace arg {
             a.arg_type = ArgType::ARG_DOUBLE_VALUE;
             a.desc = description;
             a.arg_name = value;
-            arg_info[code] = a;
+            long_arg_info[code] = a;
             return *this;
         }
 
@@ -309,8 +312,8 @@ namespace arg {
          * @return The registered code, or @c -1 if not found.
          */
         int lookUpCode(const String &value) const {
-            for (const auto &i : arg_info) {
-                if ((i.second.arg_type == ArgType::ARG_DOUBLE || i.second.arg_type == ArgType::ARG_DOUBLE_VALUE) && i.second.arg_name == value) {
+            for (const auto &i : long_arg_info) {
+                if (i.second.arg_name == value) {
                     return i.second.arg_letter;
                 }
             }
@@ -356,7 +359,7 @@ namespace arg {
                     if (code == -1) {
                         throwUnknownOption(token);
                     }
-                    const auto &option = arg_info.at(code);
+                    const auto &option = long_arg_info.at(code);
                     if (option.arg_type == ArgType::ARG_DOUBLE && eq != String::npos) {
                         throwInvalidValue();
                     }
@@ -442,8 +445,9 @@ namespace arg {
             for (const auto &i : arg_info) {
                 if (i.second.arg_type == ArgType::ARG_SINGLE || i.second.arg_type == ArgType::ARG_SINGLE_VALUE)
                     v.push_back(i.second);
-                else if (i.second.arg_type == ArgType::ARG_DOUBLE || i.second.arg_type == ArgType::ARG_DOUBLE_VALUE)
-                    v2.push_back(i.second);
+            }
+            for (const auto &i : long_arg_info) {
+                v2.push_back(i.second);
             }
             std::ranges::sort(v);
             std::ranges::sort(v2);
@@ -490,6 +494,8 @@ namespace arg {
         std::unordered_map<int, Argument<String>> arg_info;
 
       private:
+        std::unordered_map<int, Argument<String>> long_arg_info;
+
         template <typename Stream> static bool supportsColor(const Stream &stream) {
             if constexpr (std::is_same_v<Stream, std::ostream>) {
                 if (&stream != &std::cout) {
