@@ -612,7 +612,7 @@ namespace arg {
         int index = 0, cindex = 1;
         bool end_of_options = false;
     };
-}
- // namespace arg
+} // namespace arg
+  // namespace arg
 
 #endif
