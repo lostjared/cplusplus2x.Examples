@@ -13,8 +13,7 @@
 std::string reverse_string(const std::string &);
 std::string shuffle_string(const std::string &);
 
-template <typename T>
-void echo_words(T &m) {
+template <typename T> void echo_words(T &m) {
     for (auto &i : m) {
         std::print("{} ", shuffle_string(i));
     }

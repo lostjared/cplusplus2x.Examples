@@ -3,9 +3,7 @@
 #include <thread>
 #include <vector>
 
-void testPrint(std::stop_token) {
-    std::println("Thread [{}] - Thank you message here", std::this_thread::get_id());
-}
+void testPrint(std::stop_token) { std::println("Thread [{}] - Thank you message here", std::this_thread::get_id()); }
 
 int main() {
     std::vector<std::jthread> threads;

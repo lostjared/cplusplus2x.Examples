@@ -1,13 +1,13 @@
 #include <algorithm>
 #include <cstdlib>
+#include <generator>
 #include <iostream>
+#include <iterator>
 #include <random>
 #include <ranges>
 #include <sstream>
 #include <string>
 #include <vector>
-#include <generator>
-#include <iterator>
 
 std::generator<std::string> split_words(std::istream &in) {
     std::string word;

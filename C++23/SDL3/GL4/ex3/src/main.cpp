@@ -87,8 +87,7 @@ static GLuint loadSPV(GLenum type, const char *path) {
     }
 
     GLuint shader = glCreateShader(type);
-    glShaderBinary(1, &shader, GL_SHADER_BINARY_FORMAT_SPIR_V,
-                   data.data(), data.size());
+    glShaderBinary(1, &shader, GL_SHADER_BINARY_FORMAT_SPIR_V, data.data(), data.size());
 
     glSpecializeShader(shader, "main", 0, nullptr, nullptr);
 
@@ -109,8 +108,7 @@ struct FractalShader {
     GLuint program = 0;
 };
 
-template <typename T>
-static T initShader() {
+template <typename T> static T initShader() {
     T s;
     GLuint vs = loadSPV(GL_VERTEX_SHADER, "shaders/vertex.spv");
     GLuint fs = loadSPV(GL_FRAGMENT_SHADER, "shaders/frac.spv");
@@ -189,8 +187,7 @@ int main(int argc, char **argv) {
     while (running) {
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
-            if (e.type == SDL_EVENT_QUIT ||
-                (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_ESCAPE))
+            if (e.type == SDL_EVENT_QUIT || (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_ESCAPE))
                 running = false;
         }
 

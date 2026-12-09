@@ -18,8 +18,7 @@
 std::string reverse_string(const std::string &);
 std::string shuffle_string(const std::string &);
 
-template <typename T>
-void echo_words(const T &m) {
+template <typename T> void echo_words(const T &m) {
     for (auto &&value : m) {
         if (!value.empty())
             std::print("{} ", value);
@@ -27,8 +26,7 @@ void echo_words(const T &m) {
     std::print("\n");
 }
 
-template <typename T, typename F>
-void echo_words(const T &m, F func, const bool sorted = false) {
+template <typename T, typename F> void echo_words(const T &m, F func, const bool sorted = false) {
     std::vector<std::string> cap;
     cap.resize(m.size());
     for (auto &&value : m | std::views::transform(func)) {
@@ -76,8 +74,7 @@ std::string shuffle_string(const std::string &text) {
     return shuffled;
 }
 
-template <typename T>
-void parse_words(const std::string &s, T out, const int case_mode = 0) {
+template <typename T> void parse_words(const std::string &s, T out, const int case_mode = 0) {
     size_t i = 0;
     std::string word;
     size_t index = 0;
@@ -112,16 +109,7 @@ struct Args {
 
 int main(int argc, char **argv) {
     Argz<std::string> parser(argc, argv);
-    parser.addOptionSingle('h', "Display help message")
-        .addOptionSingle('s', "shuffle")
-        .addOptionSingle('r', "reverse")
-        .addOptionSingle('c', "static order (no shuffle)")
-        .addOptionSingle('u', "unique words only")
-        .addOptionSingle('o', "sorted")
-        .addOptionSingle('n', "no operation keep the same")
-        .addOptionSingle('U', "upper case")
-        .addOptionSingle('L', "lower case")
-        .addOptionSingleValue('i', "input file");
+    parser.addOptionSingle('h', "Display help message").addOptionSingle('s', "shuffle").addOptionSingle('r', "reverse").addOptionSingle('c', "static order (no shuffle)").addOptionSingle('u', "unique words only").addOptionSingle('o', "sorted").addOptionSingle('n', "no operation keep the same").addOptionSingle('U', "upper case").addOptionSingle('L', "lower case").addOptionSingleValue('i', "input file");
     Args args;
     Argument<std::string> arg;
     int value = 0;

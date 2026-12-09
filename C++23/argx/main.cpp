@@ -22,11 +22,7 @@ template <ArgString StringValue> std::generator<arg::Argument<StringValue>> coll
 int main(int argc, char **argv) {
     enum { ARG_INPUT = 'i', ARG_OUTPUT = 'o', ARG_FLAG = 'f', ARG_C = 'c' };
     arg::Argz parser(argc, argv);
-    parser.addFlag(ARG_C, "c input")
-	    .addFlagValue(ARG_INPUT, "input")
-	    .addFlagValue(ARG_INPUT, "input", "input value")
-	    .addFlagValue(ARG_OUTPUT, "output")
-	    .addFlagValue(ARG_OUTPUT, "output", "output value");
+    parser.addFlag(ARG_C, "c input").addFlagValue(ARG_INPUT, "input").addFlagValue(ARG_INPUT, "input", "input value").addFlagValue(ARG_OUTPUT, "output").addFlagValue(ARG_OUTPUT, "output", "output value");
 
     try {
         auto arguments = collect_args(parser) | std::ranges::to<std::vector>();

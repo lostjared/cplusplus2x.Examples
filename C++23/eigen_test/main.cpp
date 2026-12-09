@@ -13,7 +13,7 @@ int main() {
     two << 8.0, 7.0, 6.0, 5.0;
     std::cout << "one:\n" << one << "\n";
     std::cout << "two:\n" << two << "\n";
-    Eigen::Matrix2d product = left * right * one  * two;
-    std::cout << "Product:\n" <<  product << '\n';
+    Eigen::Matrix2d product = left * right * one * two;
+    std::cout << "Product:\n" << product << '\n';
     return 0;
 }

@@ -30,11 +30,7 @@ int main(int argc, char **argv) {
 
     set_gl_attributes();
 
-    SDL_Window *window = SDL_CreateWindow(
-        "SDL3 OpenGL 4.6",
-        1280,
-        720,
-        SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    SDL_Window *window = SDL_CreateWindow("SDL3 OpenGL 4.6", 1280, 720, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
 
     if (!window) {
         std::println(stderr, "SDL_CreateWindow failed: {}", SDL_GetError());

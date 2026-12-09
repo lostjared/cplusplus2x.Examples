@@ -33,8 +33,7 @@ static GLuint loadSPV(GLenum type, const char *path) {
     }
 
     GLuint shader = glCreateShader(type);
-    glShaderBinary(1, &shader, GL_SHADER_BINARY_FORMAT_SPIR_V,
-                   data.data(), data.size());
+    glShaderBinary(1, &shader, GL_SHADER_BINARY_FORMAT_SPIR_V, data.data(), data.size());
 
     glSpecializeShader(shader, "main", 0, nullptr, nullptr);
 
@@ -119,8 +118,7 @@ int main() {
     while (running) {
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
-            if (e.type == SDL_EVENT_QUIT ||
-                (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_ESCAPE))
+            if (e.type == SDL_EVENT_QUIT || (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_ESCAPE))
                 running = false;
         }
 

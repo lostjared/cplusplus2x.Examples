@@ -1,9 +1,9 @@
+#include <algorithm>
 #include <cstdlib>
 #include <iostream>
+#include <random>
 #include <ranges>
 #include <vector>
-#include <algorithm>
-#include <random>
 
 class X : public std::ranges::view_interface<X> {
   public:
