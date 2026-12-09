@@ -38,6 +38,9 @@ int main(int argc, char **argv) {
     if (argc == 3) {
         auto [num, c] = count_dir(argv[1], argv[2]);
         std::println("{} files - {} lines", num, c);
+    } else {
+        std::println(stderr, "Error requires arguments:\n{} directory regex", argv[0]);
+        return EXIT_FAILURE;
     }
 
     return EXIT_SUCCESS;
