@@ -50,12 +50,16 @@ std::pair<std::size_t, std::size_t> count_dir(std::string_view directory, std::s
 }
 
 int main(int argc, char **argv) {
-    if (argc == 4) {
-	bool d = std::string_view(argv[3]) == "duplicate";
+    if (argc == 3 || argc == 4) {
+	bool d;
+	if(argc == 4) 
+		d = std::string_view(argv[3]) == "true";
+	else 
+		d = false;
         auto [num, c] = count_dir(argv[1], argv[2], d);
         std::println("{} files - {} lines", num, c);
     } else {
-        std::println(stderr, "Error requires arguments:\n{} directory regex duplicate", argv[0]);
+        std::println(stderr, "Error requires arguments:\n{} directory regex true/false", argv[0]);
         return EXIT_FAILURE;
     }
 
