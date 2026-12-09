@@ -5,17 +5,32 @@
 #include <regex>
 #include <string>
 
-std::size_t count_lines(std::istream &in) {
+std::size_t count_lines(std::istream &in, bool duplicate) {
     std::size_t count_l = 0;
     char ch;
+    bool d = false;
     while (in.get(ch)) {
-        if (ch == '\n')
-            ++count_l;
+	if(ch == '\r')
+		continue;
+	if(duplicate) {
+	        if (ch == '\n')
+         	   ++count_l;
+	} else {
+		if(ch == '\n') {
+			if(d == false) {
+				++count_l;
+				d = true;
+			}
+		}
+		else {
+			d = false;
+		}
+	}
     }
     return count_l;
 }
 
-std::pair<std::size_t, std::size_t> count_dir(std::string_view directory, std::string_view r) {
+std::pair<std::size_t, std::size_t> count_dir(std::string_view directory, std::string_view r, bool dup) {
     std::string pattern(r);
     std::regex ex(pattern);
     std::size_t c = 0, num = 0;
@@ -24,7 +39,7 @@ std::pair<std::size_t, std::size_t> count_dir(std::string_view directory, std::s
             std::string fname = e.path().string();
             std::ifstream file(fname);
             if (file.is_open()) {
-                std::size_t cx = count_lines(file);
+                std::size_t cx = count_lines(file, dup);
                 std::println("{} = {}", fname, cx);
                 c += cx;
                 ++num;
@@ -35,11 +50,12 @@ std::pair<std::size_t, std::size_t> count_dir(std::string_view directory, std::s
 }
 
 int main(int argc, char **argv) {
-    if (argc == 3) {
-        auto [num, c] = count_dir(argv[1], argv[2]);
+    if (argc == 4) {
+	bool d = std::string_view(argv[3]) == "duplicate";
+        auto [num, c] = count_dir(argv[1], argv[2], d);
         std::println("{} files - {} lines", num, c);
     } else {
-        std::println(stderr, "Error requires arguments:\n{} directory regex", argv[0]);
+        std::println(stderr, "Error requires arguments:\n{} directory regex duplicate", argv[0]);
         return EXIT_FAILURE;
     }
 
