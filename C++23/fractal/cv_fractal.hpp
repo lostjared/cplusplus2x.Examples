@@ -77,7 +77,6 @@ namespace cv_fract {
         int MAX_ITER = 80;
 
         static cv::Vec3b colorForEscape(double smooth_iterations) {
-            // OpenCV stores colors as blue, green, red. The final stop closes the gradient.
             static const std::array<cv::Vec3b, 7> palette{{
                 {28, 10, 4}, {118, 48, 12}, {220, 135, 40}, {255, 245, 228},
                 {53, 174, 255}, {20, 53, 143}, {28, 10, 4},
@@ -104,7 +103,6 @@ namespace cv_fract {
                 double magnitude_squared = std::norm(z);
                 if (magnitude_squared > 4.0) {
                     double escape_iterations = n + 1.0;
-                    // A couple of steps past escape reduce seams between iteration bands.
                     for (int extra = 0; extra < 2 && magnitude_squared < 256.0; ++extra) {
                         z = z * z + c;
                         magnitude_squared = std::norm(z);
