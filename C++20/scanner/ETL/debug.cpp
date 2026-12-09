@@ -1,5 +1,6 @@
 #include "ir.hpp"
 #include "types.hpp"
+#include <cstdint>
 #include <fstream>
 #include <iostream>
 #include <sstream>

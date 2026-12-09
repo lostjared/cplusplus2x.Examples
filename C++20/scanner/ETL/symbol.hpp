@@ -2,6 +2,7 @@
 #define _SYMBOL_H_
 
 #include "ast.hpp"
+#include <iostream>
 #include <optional>
 #include <string>
 #include <unordered_map>

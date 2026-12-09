@@ -1,4 +1,5 @@
 #include "../pattern.hpp"
+#include <cstdlib>
 
 int main(int argc, char **argv) {
     if (argc == 4) {
@@ -13,8 +14,7 @@ int main(int argc, char **argv) {
                 if (!cap.isOpened()) {
                     throw std::runtime_error("Error opening camera");
                 }
-                cv::Mat seed;
-                cv::imread(argv[3], seed);
+                cv::Mat seed = cv::imread(argv[3]);
                 if (seed.empty())
                     throw std::runtime_error("Error opening image");
 

@@ -1,4 +1,5 @@
 #include "../pattern.hpp"
+#include <cstdlib>
 #include <filesystem>
 
 int main(int argc, char **argv) {
@@ -13,8 +14,7 @@ int main(int argc, char **argv) {
                 if (!cap.isOpened()) {
                     throw std::runtime_error("Error opening camera");
                 }
-                cv::Mat seed;
-                cv::imread(argv[3], seed);
+                cv::Mat seed = cv::imread(argv[3]);
                 if (seed.empty())
                     throw std::runtime_error("Error opening image: " + std::string(argv[3]));
 
@@ -26,7 +26,7 @@ int main(int argc, char **argv) {
                 cv::resizeWindow("frame", static_cast<int>(w), static_cast<int>(h));
                 std::cout << "Frame size: " << static_cast<int>(w) << "x" << static_cast<int>(h) << "x" << fps << "\n";
                 cv::VideoWriter writer;
-                writer.open("output.mp4", CV_FOURCC('m', 'p', '4', 'v'), fps, cv::Size(w, h));
+                writer.open("output.mp4", cv::VideoWriter::fourcc('m', 'p', '4', 'v'), fps, cv::Size(w, h));
 
                 bool active = true;
                 while (active) {

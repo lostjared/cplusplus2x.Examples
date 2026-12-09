@@ -18,6 +18,8 @@
 
 #ifdef _WIN32
 #include <windows.h>
+#elif !defined(FOR_WASM)
+#include <unistd.h>
 #endif
 
 #ifdef __EMSCRIPTEN__

@@ -1,7 +1,9 @@
 #ifndef AST_HPP
 #define AST_HPP
 
+#include "types.hpp"
 #include <memory>
+#include <sstream>
 #include <string>
 #include <vector>
 
