@@ -26,16 +26,9 @@ concept StringType = std::is_class_v<T> && requires(T type) {
     { type = T{} } -> std::same_as<T &>;
 };
 
-enum class ArgType {
-    ARG_SINGLE,
-    ARG_SINGLE_VALUE,
-    ARG_DOUBLE,
-    ARG_DOUBLE_VALUE,
-    ARG_NONE
-};
+enum class ArgType { ARG_SINGLE, ARG_SINGLE_VALUE, ARG_DOUBLE, ARG_DOUBLE_VALUE, ARG_NONE };
 
-template <StringType String>
-struct Argument {
+template <StringType String> struct Argument {
     String arg_name;
     int arg_letter;
     String arg_value;
@@ -55,8 +48,7 @@ struct Argument {
     auto operator<=>(const Argument<String> &a) const { return (arg_letter <=> a.arg_letter); }
 };
 
-template <StringType String>
-struct ArgumentData {
+template <StringType String> struct ArgumentData {
     std::vector<String> args;
     int argc;
     ~ArgumentData() = default;
@@ -78,8 +70,7 @@ struct ArgumentData {
     }
 };
 
-template <StringType String>
-class ArgException {
+template <StringType String> class ArgException {
   public:
     ArgException() = default;
     ArgException(const String &s) : value{s} {}
@@ -89,8 +80,7 @@ class ArgException {
     String value;
 };
 
-template <StringType String>
-class Argz {
+template <StringType String> class Argz {
   public:
     ~Argz() = default;
     Argz() = default;
@@ -334,8 +324,7 @@ class Argz {
         return -1;
     }
 
-    template <typename T>
-    void help(T &cout) {
+    template <typename T> void help(T &cout) {
         using char_type = typename std::decay<decltype(*std::declval<T>().rdbuf())>::type::char_type;
         std::vector<Argument<String>> v;
         std::vector<Argument<String>> v2;
@@ -404,15 +393,7 @@ struct Arguments {
 inline Arguments proc_args(int &argc, char **argv) {
     Arguments args;
     Argz<std::string> parser(argc, argv);
-    parser.addOptionSingle('h', "Display help message")
-        .addOptionSingleValue('p', "assets path")
-        .addOptionDoubleValue('P', "path", "assets path")
-        .addOptionSingleValue('r', "Resolution WidthxHeight")
-        .addOptionDoubleValue('R', "resolution", "Resolution WidthxHeight")
-        .addOptionSingle('f', "fullscreen")
-        .addOptionDouble('F', "fullscreen", "fullscreen")
-        .addOptionDoubleValue(256, "filename", "input filename")
-        .addOptionDoubleValue(257, "texture", "texture file (.png or .tex)");
+    parser.addOptionSingle('h', "Display help message").addOptionSingleValue('p', "assets path").addOptionDoubleValue('P', "path", "assets path").addOptionSingleValue('r', "Resolution WidthxHeight").addOptionDoubleValue('R', "resolution", "Resolution WidthxHeight").addOptionSingle('f', "fullscreen").addOptionDouble('F', "fullscreen", "fullscreen").addOptionDoubleValue(256, "filename", "input filename").addOptionDoubleValue(257, "texture", "texture file (.png or .tex)");
 
     Argument<std::string> arg;
     std::string path;

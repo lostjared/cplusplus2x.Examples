@@ -31,9 +31,7 @@ namespace cv_fract {
     class CV_Fractal {
       public:
         CV_Fractal() = default;
-        CV_Fractal(const double &center_real_, const double &center_imag_, const double &zoom, const int &iterations_, const int &thread_count_) {
-            initParameters(center_real_, center_imag_, zoom, iterations_, thread_count_);
-        }
+        CV_Fractal(const double &center_real_, const double &center_imag_, const double &zoom, const int &iterations_, const int &thread_count_) { initParameters(center_real_, center_imag_, zoom, iterations_, thread_count_); }
         void initParameters(const double &center_real_, const double &center_imag_, const double &zoom, const int &iterations_, const int &thread_count_) {
             center_real = center_real_;
             center_imag = center_imag_;
@@ -78,8 +76,13 @@ namespace cv_fract {
 
         static cv::Vec3b colorForEscape(double smooth_iterations) {
             static const std::array<cv::Vec3b, 7> palette{{
-                {28, 10, 4}, {118, 48, 12}, {220, 135, 40}, {255, 245, 228},
-                {53, 174, 255}, {20, 53, 143}, {28, 10, 4},
+                {28, 10, 4},
+                {118, 48, 12},
+                {220, 135, 40},
+                {255, 245, 228},
+                {53, 174, 255},
+                {20, 53, 143},
+                {28, 10, 4},
             }};
             const double cycles = std::log2(1.0 + std::max(0.0, smooth_iterations)) / 8.0;
             const double position = (cycles - std::floor(cycles)) * (palette.size() - 1);
@@ -87,8 +90,7 @@ namespace cv_fract {
             const double fraction = position - stop;
             cv::Vec3b color;
             for (int channel = 0; channel < 3; ++channel) {
-                color[channel] = cv::saturate_cast<unsigned char>(
-                    std::lerp(double(palette[stop][channel]), double(palette[stop + 1][channel]), fraction));
+                color[channel] = cv::saturate_cast<unsigned char>(std::lerp(double(palette[stop][channel]), double(palette[stop + 1][channel]), fraction));
             }
             return color;
         }
@@ -121,8 +123,7 @@ namespace cv_fract {
             const int height = frame.rows;
             const int width = frame.cols;
             using ImageExtents = std::extents<std::size_t, std::dynamic_extent, std::dynamic_extent, 3>;
-            const std::layout_stride::mapping mapping(
-                ImageExtents(height, width), std::array<std::size_t, 3>{frame.step[0], frame.step[1], 1});
+            const std::layout_stride::mapping mapping(ImageExtents(height, width), std::array<std::size_t, 3>{frame.step[0], frame.step[1], 1});
             const std::mdspan grid(frame.ptr<unsigned char>(), mapping);
             const auto draw_rows = [&](cv::Mat *, int first_row, int cols, int row_count) {
                 for (int row = first_row; row < first_row + row_count; ++row) {

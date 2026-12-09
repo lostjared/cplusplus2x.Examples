@@ -23,38 +23,34 @@
 #define COLOR_WIDTH 640
 #define COLOR_HEIGHT 480
 
-
-
 #define COLOR_CAM_INDEX 3
 
-
-
 static const float vertices[] = {
-    
+
     1.0f,
     1.0f,
     0.0f,
     1.0f,
     0.0f,
-    0.0f, 
+    0.0f,
     1.0f,
     -1.0f,
     0.0f,
     0.0f,
     1.0f,
-    0.0f, 
+    0.0f,
     -1.0f,
     -1.0f,
     0.0f,
     0.0f,
     0.0f,
-    1.0f, 
+    1.0f,
     -1.0f,
     1.0f,
     0.0f,
     1.0f,
     1.0f,
-    0.0f, 
+    0.0f,
 };
 static const uint32_t indices[] = {
     0,
@@ -91,7 +87,7 @@ bool init_depth_sensor(DepthDevice *dep) {
     dep->depth.setMirroringEnabled(false);
 
     const openni::SensorInfo &info = dep->depth.getSensorInfo();
-    const openni::Array<openni::VideoMode> &modes = info.getSupportedVideoModes(); 
+    const openni::Array<openni::VideoMode> &modes = info.getSupportedVideoModes();
 
     bool modeFound = false;
     for (int i = 0; i < modes.getSize(); ++i) {
@@ -132,11 +128,9 @@ void sig_action(int) {
 }
 
 int main(int argc, char **argv) {
-    
+
     signal(SIGINT, sig_action);
 
-    
-    
     enum class Mode {
         Glitch,
         Depth,
@@ -153,7 +147,7 @@ int main(int argc, char **argv) {
             mode = Mode::Depth;
             compute_path = "depth_demo.spv";
         } else if (arg == "aura") {
-            mode = Mode::Glitch; 
+            mode = Mode::Glitch;
             compute_path = "aura.spv";
         } else if (arg == "aura2") {
             mode = Mode::Glitch;
@@ -162,8 +156,7 @@ int main(int argc, char **argv) {
             mode = Mode::Glitch;
             compute_path = "lidar.spv";
         } else {
-            
-            
+
             mode = (arg.find("depth") != std::string::npos) ? Mode::Depth
                                                             : Mode::Custom;
             compute_path = arg;
@@ -179,7 +172,6 @@ int main(int argc, char **argv) {
     }
     std::cout << "Successfully opened depth device!" << std::endl;
 
-    
     cv::VideoCapture color_cam(COLOR_CAM_INDEX, cv::CAP_V4L2);
     if (!color_cam.isOpened()) {
         std::cerr << "Could not open color camera at index "
@@ -223,9 +215,6 @@ int main(int argc, char **argv) {
     glEnableVertexAttribArray(1);
     glBindVertexArray(0);
 
-    
-    
-    
     GLuint color_texture;
     glGenTextures(1, &color_texture);
     glBindTexture(GL_TEXTURE_2D, color_texture);
@@ -236,7 +225,6 @@ int main(int argc, char **argv) {
     glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA8, COLOR_WIDTH, COLOR_HEIGHT);
     glBindTexture(GL_TEXTURE_2D, 0);
 
-    
     GLuint depth_texture;
     glGenTextures(1, &depth_texture);
     glBindTexture(GL_TEXTURE_2D, depth_texture);
@@ -247,8 +235,6 @@ int main(int argc, char **argv) {
     glTexStorage2D(GL_TEXTURE_2D, 1, GL_R16UI, DEPTH_WIDTH, DEPTH_HEIGHT);
     glBindTexture(GL_TEXTURE_2D, 0);
 
-    
-    
     GLuint output_texture;
     glGenTextures(1, &output_texture);
     glBindTexture(GL_TEXTURE_2D, output_texture);
@@ -259,8 +245,6 @@ int main(int argc, char **argv) {
     glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA8, COLOR_WIDTH, COLOR_HEIGHT);
     glBindTexture(GL_TEXTURE_2D, 0);
 
-    
-    
     GLuint trail_texture[2];
     glGenTextures(2, trail_texture);
     for (int i = 0; i < 2; ++i) {
@@ -270,7 +254,7 @@ int main(int argc, char **argv) {
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
         glTexStorage2D(GL_TEXTURE_2D, 1, GL_RGBA8, COLOR_WIDTH, COLOR_HEIGHT);
-        
+
         std::vector<uint8_t> zeros(COLOR_WIDTH * COLOR_HEIGHT * 4, 0);
         glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0,
                         COLOR_WIDTH, COLOR_HEIGHT,
@@ -318,7 +302,6 @@ int main(int argc, char **argv) {
             }
         }
 
-        
         if (color_cam.read(bgr) && !bgr.empty()) {
             if (bgr.cols != COLOR_WIDTH || bgr.rows != COLOR_HEIGHT) {
                 cv::resize(bgr, bgr, cv::Size(COLOR_WIDTH, COLOR_HEIGHT));
@@ -326,7 +309,7 @@ int main(int argc, char **argv) {
             glBindTexture(GL_TEXTURE_2D, color_texture);
             glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
             glPixelStorei(GL_UNPACK_ROW_LENGTH, (GLint)(bgr.step / bgr.elemSize()));
-            
+
             glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0,
                             COLOR_WIDTH, COLOR_HEIGHT,
                             GL_BGR, GL_UNSIGNED_BYTE, bgr.data);
@@ -334,7 +317,6 @@ int main(int argc, char **argv) {
             glBindTexture(GL_TEXTURE_2D, 0);
         }
 
-        
         const uint16_t *p_data = pull_depth_frame(&dep);
         if (p_data) {
             glBindTexture(GL_TEXTURE_2D, depth_texture);
@@ -345,17 +327,16 @@ int main(int argc, char **argv) {
             glBindTexture(GL_TEXTURE_2D, 0);
         }
 
-        
         glUseProgram(compute_program);
         float t = (float)(SDL_GetTicks() - start_ticks) / 1000.0f;
         if (u_time_loc >= 0)
             glUniform1f(u_time_loc, t);
         if (mode == Mode::Depth) {
-            
+
             glBindImageTexture(0, depth_texture, 0, GL_FALSE, 0, GL_READ_ONLY, GL_R16UI);
             glBindImageTexture(1, output_texture, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA8);
         } else {
-            
+
             glBindImageTexture(0, color_texture, 0, GL_FALSE, 0, GL_READ_ONLY, GL_RGBA8);
             glBindImageTexture(1, output_texture, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA8);
             glBindImageTexture(2, depth_texture, 0, GL_FALSE, 0, GL_READ_ONLY, GL_R16UI);
@@ -364,7 +345,6 @@ int main(int argc, char **argv) {
         glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_TEXTURE_FETCH_BARRIER_BIT);
         MX_CHECK_GL_ERROR();
 
-        
         glUseProgram(trails_program);
         glBindImageTexture(0, output_texture, 0, GL_FALSE, 0, GL_READ_ONLY, GL_RGBA8);
         glBindImageTexture(1, trail_texture[trail_write], 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA8);
@@ -374,7 +354,6 @@ int main(int argc, char **argv) {
         glMemoryBarrier(GL_SHADER_IMAGE_ACCESS_BARRIER_BIT | GL_TEXTURE_FETCH_BARRIER_BIT);
         MX_CHECK_GL_ERROR();
 
-        
         glViewport(0, 0, app.w, app.h);
         glClearColor(0.1f, 0.0f, 0.1f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT);
@@ -389,7 +368,6 @@ int main(int argc, char **argv) {
         glBindVertexArray(0);
         SDL_GL_SwapWindow(app.window);
 
-        
         std::swap(trail_read, trail_write);
     }
 

@@ -25,13 +25,13 @@ int main(int argc, char **argv) {
             return EXIT_FAILURE;
         }
     } else if (argc == 3) {
-	    try {
-		   read_stream<std::string>(std::cin, pattern);
-		   write_pattern_to_image<std::string>(argv[1], argv[2], pattern);
-	    } catch(const std::runtime_error &e) {
-		    std::cerr << e.what() << "\n";
-		    return EXIT_FAILURE;
-	    }
+        try {
+            read_stream<std::string>(std::cin, pattern);
+            write_pattern_to_image<std::string>(argv[1], argv[2], pattern);
+        } catch (const std::runtime_error &e) {
+            std::cerr << e.what() << "\n";
+            return EXIT_FAILURE;
+        }
     } else {
         try {
             read_stream<std::string>(std::cin, pattern);

@@ -10,22 +10,21 @@ std::size_t count_lines(std::istream &in, bool duplicate) {
     char ch;
     bool d = false;
     while (in.get(ch)) {
-	if(ch == '\r')
-		continue;
-	if(duplicate) {
-	        if (ch == '\n')
-         	   ++count_l;
-	} else {
-		if(ch == '\n') {
-			if(d == false) {
-				++count_l;
-				d = true;
-			}
-		}
-		else {
-			d = false;
-		}
-	}
+        if (ch == '\r')
+            continue;
+        if (duplicate) {
+            if (ch == '\n')
+                ++count_l;
+        } else {
+            if (ch == '\n') {
+                if (d == false) {
+                    ++count_l;
+                    d = true;
+                }
+            } else {
+                d = false;
+            }
+        }
     }
     return count_l;
 }
@@ -51,11 +50,11 @@ std::pair<std::size_t, std::size_t> count_dir(std::string_view directory, std::s
 
 int main(int argc, char **argv) {
     if (argc == 3 || argc == 4) {
-	bool d;
-	if(argc == 4) 
-		d = std::string_view(argv[3]) == "true";
-	else 
-		d = false;
+        bool d;
+        if (argc == 4)
+            d = std::string_view(argv[3]) == "true";
+        else
+            d = false;
         auto [num, c] = count_dir(argv[1], argv[2], d);
         std::println("{} files - {} lines", num, c);
     } else {
