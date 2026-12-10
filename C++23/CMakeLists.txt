@@ -32,9 +32,12 @@ set(standalone_examples
     delay/delay.cpp
     expected/main.cpp
     expected/ex1/main.cpp
+    flat/flat.cpp
     iterator/main.cpp
     iterator/range_concepts/main.cpp
+    lifetime/life.cpp
     multi_dim/dim.cpp
+    perfect_forward/fwd.cpp
     println/print.cpp
     proc_words/proc.cpp
     ranges/scramble.cpp
@@ -45,6 +48,7 @@ set(standalone_examples
     ranges/to/main.cpp
     ranges/zip/zip.cpp
     self/self.cpp
+    span/span.cpp
     syncstream/ss.cpp
     wordsplit/main.cpp
     wordsplit/rev/main_rev.cpp

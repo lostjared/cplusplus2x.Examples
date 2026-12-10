@@ -16,4 +16,6 @@ endforeach()
 # CMake target names are global. The subprojects qualify these shared names.
 set(cpp_examples_shared_targets delay fractal ranges)
 add_subdirectory("C++20")
+
+# The C++23 subproject registers its examples for both build entry points.
 add_subdirectory("C++23")
