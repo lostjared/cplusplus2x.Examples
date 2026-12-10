@@ -20,7 +20,7 @@ int main(void) {
     std::span<char, 1024> buf(buffer);
     std::ospanstream sbuf(buf);
     sbuf << "Hello World";
-    auto v = std::views::transform(buf, [](auto i) { return tolower(static_cast<unsigned char>(i)); });
+    auto v = std::views::transform(buf, [](const auto &i) { return tolower(static_cast<unsigned char>(i)); });
     std::println("{}", buffer);
     std::println("{}", v);
     char input_ch[1024] = {"1 2 3 4"};
