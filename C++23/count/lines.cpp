@@ -1,49 +1,47 @@
+#include <algorithm>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <generator>
 #include <print>
+#include <ranges>
 #include <regex>
 #include <string>
+#include<functional>
 
-std::size_t count_lines(std::istream &in, bool duplicate) {
-    std::size_t count_l = 0;
-    char ch;
-    bool d = false;
-    while (in.get(ch)) {
-        if (ch == '\r')
+std::generator<char> yield_lines(std::istream &in, bool duplicate) {
+    char c = 0;
+    char prev_c = 0;
+    while (in.get(c)) {
+        if (c == '\r')
             continue;
-        if (duplicate) {
-            if (ch == '\n')
-                ++count_l;
-        } else {
-            if (ch == '\n') {
-                if (d == false) {
-                    ++count_l;
-                    d = true;
-                }
-            } else {
-                d = false;
-            }
+        if (c == '\n' && (duplicate || prev_c != '\n')) {
+            co_yield c;
         }
+        prev_c = c;
     }
-    return count_l;
 }
 
 std::pair<std::size_t, std::size_t> count_dir(std::string_view directory, std::string_view r, bool dup) {
     std::string pattern(r);
     std::regex ex(pattern);
     std::size_t c = 0, num = 0;
-    for (const auto &e : std::filesystem::recursive_directory_iterator(directory)) {
-        if (e.is_regular_file() && std::regex_search(e.path().filename().string(), ex)) {
-            std::string fname = e.path().string();
-            std::ifstream file(fname);
+    try {
+        auto val = std::filesystem::recursive_directory_iterator(directory) | std::views::filter([&](const auto &e) { return e.is_regular_file() && std::regex_search(e.path().filename().string(), ex); }) 
+		| std::views::transform(&std::filesystem::directory_entry::path);
+
+        std::ranges::for_each(val, [&](const auto &f) {
+            std::ifstream file(f);
             if (file.is_open()) {
-                std::size_t cx = count_lines(file, dup);
-                std::println("{} = {}", fname, cx);
+                std::size_t cx = std::ranges::distance(yield_lines(file, dup));
+                std::println("{}: {}", f.string(), cx);
                 c += cx;
                 ++num;
             }
-        }
+        });
+
+    } catch (const std::exception &e) {
+        std::println("{}", e.what());
     }
     return std::make_pair(num, c);
 }
